@@ -333,6 +333,50 @@ body{background:var(--bg-0);color:var(--text-0);font-family:-apple-system,BlinkM
 .exptfb{font-size:9px;padding:2px 8px;border-radius:4px;background:#061421;color:var(--purple);border:1px solid #1d4a6e;font-family:monospace;font-weight:600;}
 .expfb{font-size:9px;padding:3px 8px;border-radius:4px;border:1px solid var(--lab);background:transparent;color:var(--lab);cursor:pointer;font-weight:600;}
 
+/* NEWS CALENDAR */
+.news-widget{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;font-size:10px;cursor:pointer;white-space:nowrap;max-width:220px;transition:all .18s;}
+.news-widget:hover{border-color:var(--border-light);}
+.news-widget.empty{color:var(--text-2);}
+.news-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.news-dot.high{background:var(--red);box-shadow:0 0 6px var(--red);animation:newspulse 1.6s infinite;}
+.news-dot.medium{background:#f59e0b;}
+.news-dot.low{background:var(--text-2);}
+@keyframes newspulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+.news-widget .nw-title{color:var(--text-0);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px;}
+.news-widget .nw-time{color:var(--lab);font-family:monospace;font-weight:700;flex-shrink:0;}
+.news-widget .nw-count{color:var(--text-2);flex-shrink:0;}
+.nmdl-bk{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:16px;}
+.nmdl-bk.show{display:flex;}
+.nmdl{background:var(--bg-2);border:1px solid var(--border);border-radius:14px;max-width:720px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.6);}
+.nmdl-hdr{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.nmdl-hdr h3{font-size:14px;font-weight:700;color:var(--text-0);}
+.nmdl-hdr p{font-size:10px;color:var(--text-2);margin-top:2px;}
+.nmdl-x{background:transparent;border:none;color:var(--text-2);font-size:18px;cursor:pointer;padding:2px 8px;border-radius:6px;}
+.nmdl-x:hover{color:var(--text-0);background:var(--bg-3);}
+.nmdl-filters{display:flex;gap:6px;padding:12px 20px 0;flex-wrap:wrap;align-items:center;}
+.nf-chip{font-size:10px;padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg-3);color:var(--text-1);cursor:pointer;font-weight:600;font-family:inherit;}
+.nf-chip.active{border-color:var(--lab);color:var(--lab);}
+.nmdl-body{padding:12px 20px;overflow-y:auto;flex:1;min-height:120px;}
+.nday-group{margin-bottom:16px;}
+.nday-title{font-size:10px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;}
+.nrow{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;font-size:11px;}
+.nrow:hover{background:var(--bg-3);}
+.nrow.past{opacity:.45;}
+.nrow .ntime{font-family:monospace;font-weight:700;color:var(--lab);width:48px;flex-shrink:0;}
+.nrow .ncur{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--bg-4);color:var(--text-1);width:34px;text-align:center;flex-shrink:0;}
+.nrow .ntxt{flex:1;color:var(--text-0);}
+.nrow .nfp{font-size:9px;color:var(--text-2);white-space:nowrap;flex-shrink:0;}
+.nrow .nrmbtn{background:transparent;border:none;color:var(--text-2);cursor:pointer;font-size:11px;padding:2px 5px;flex-shrink:0;}
+.nrow .nrmbtn:hover{color:var(--red);}
+.nmdl-footer{padding:10px 20px;border-top:1px solid var(--border);font-size:9px;color:var(--text-2);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+.nmdl-footer button{font-size:10px;padding:6px 12px;border-radius:7px;border:1px solid var(--border);background:var(--bg-3);color:var(--text-1);cursor:pointer;font-family:inherit;font-weight:600;}
+.nmdl-footer button:hover{border-color:var(--lab);color:var(--lab);}
+.nmanual-form{display:none;padding:12px 20px;border-top:1px solid var(--border);background:var(--bg-1);gap:8px;flex-wrap:wrap;}
+.nmanual-form.show{display:flex;}
+.nmanual-form input,.nmanual-form select{background:#061421;border:1px solid #1d4a6e;border-radius:6px;padding:6px 8px;color:var(--text-0);font-family:inherit;font-size:11px;outline:none;}
+.cal-day{position:relative;}
+.cal-day .cal-news{position:absolute;top:3px;right:3px;font-size:8px;}
+
 /* MODALS */
 .mbk{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
 .mbk.show{display:flex;}
@@ -478,6 +522,12 @@ body{background:var(--bg-0);color:var(--text-0);font-family:-apple-system,BlinkM
       </p>
     </div>
   </div>
+  <div class="news-widget empty" id="newsWidget" onclick="openNewsModal()" title="คลิกเพื่อดูปฏิทินข่าวเต็ม">
+    <div class="news-dot low" id="newsWidgetDot"></div>
+    <span class="nw-title" id="newsWidgetTitle">กำลังโหลดข่าว...</span>
+    <span class="nw-time" id="newsWidgetTime"></span>
+    <span class="nw-count" id="newsWidgetCount"></span>
+  </div>
   <div class="lab-badge">
     <div class="lab-dot"></div>
     <span style="color:var(--text-2);">Portfolio:</span>
@@ -492,7 +542,9 @@ body{background:var(--bg-0);color:var(--text-0);font-family:-apple-system,BlinkM
     <div style="position:relative;" id="hamburgerWrap">
       <button class="tb" id="hamburgerBtn" onclick="toggleHamburger()" title="Menu" style="font-size:14px;padding:5px 10px;">☰</button>
       <div id="hamburgerMenu" style="display:none;position:absolute;right:0;top:calc(100% + 6px);background:var(--bg-2);border:1px solid var(--border-light);border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.5);min-width:200px;z-index:200;overflow:hidden;">
-        <div style="padding:8px 12px;font-size:9px;color:var(--text-2);text-transform:uppercase;letter-spacing:.12em;border-bottom:1px solid var(--border);">📤 Export</div>
+        <div style="padding:8px 12px;font-size:9px;color:var(--text-2);text-transform:uppercase;letter-spacing:.12em;border-bottom:1px solid var(--border);">📊 เครื่องมือ</div>
+        <button class="hmitem" onclick="openNewsModal();toggleHamburger()">📅 News Calendar</button>
+        <div style="padding:8px 12px;font-size:9px;color:var(--text-2);text-transform:uppercase;letter-spacing:.12em;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">📤 Export</div>
         <button class="hmitem g" onclick="exportCSV();toggleHamburger()">⬇ Download CSV</button>
         <button class="hmitem g" onclick="exportJSON();toggleHamburger()">⬇ Download JSON</button>
         <button class="hmitem a" onclick="copyCSV();toggleHamburger()">📋 Copy CSV</button>
@@ -1120,6 +1172,47 @@ body{background:var(--bg-0);color:var(--text-0);font-family:-apple-system,BlinkM
 </div>
 
 <div class="mbk" id="copyModal"><div class="mdl" style="max-width:480px;"><div class="mdlico">📋</div><div class="mdltitle">Copy ข้อมูล</div><div class="mdldesc">แตะในช่อง → Select All → Copy</div><textarea onclick="this.select()" id="copyModalText" style="width:100%;height:160px;background:#0a0c0f;border:1px solid #2a3240;border-radius:8px;padding:10px;color:#9ba8bb;font-size:10px;font-family:monospace;resize:none;outline:none;margin-bottom:14px;"></textarea><div style="display:flex;justify-content:flex-end;"><button class="mcancel" onclick="hideMdl('copyModal')">ปิด</button></div></div></div>
+<!-- NEWS CALENDAR MODAL -->
+<div class="nmdl-bk" id="newsModal">
+  <div class="nmdl">
+    <div class="nmdl-hdr">
+      <div>
+        <h3>📅 News Calendar</h3>
+        <p id="newsModalSub">เวลาทั้งหมดแปลงเป็นไทย (UTC+7) แล้ว · ดึงข้อมูลอัตโนมัติสัปดาห์ละครั้งทุกวันจันทร์</p>
+      </div>
+      <button class="nmdl-x" onclick="closeNewsModal()">✕</button>
+    </div>
+    <div class="nmdl-filters">
+      <button class="nf-chip active" data-f="all" onclick="setNewsFilter('all')">ทั้งหมด</button>
+      <button class="nf-chip" data-f="high" onclick="setNewsFilter('high')">🔴 High เท่านั้น</button>
+      <button class="nf-chip" data-f="usd" onclick="setNewsFilter('usd')">USD เท่านั้น</button>
+      <button class="nf-chip" data-f="today" onclick="setNewsFilter('today')">วันนี้-พรุ่งนี้</button>
+    </div>
+    <div class="nmdl-body" id="newsModalBody">
+      <div style="color:var(--text-2);font-size:12px;text-align:center;padding:30px 0;">กำลังโหลด...</div>
+    </div>
+    <div class="nmanual-form" id="nManualForm">
+      <input type="date" id="nmDate" style="flex:1;min-width:120px;">
+      <input type="time" id="nmTime" style="width:90px;" placeholder="เวลาไทย">
+      <select id="nmCurrency" style="width:80px;">
+        <option>USD</option><option>EUR</option><option>GBP</option><option>JPY</option><option>CNY</option><option>XAU</option><option>อื่นๆ</option>
+      </select>
+      <select id="nmImpact" style="width:90px;">
+        <option value="High">🔴 High</option><option value="Medium">🟠 Medium</option><option value="Low">⚪ Low</option>
+      </select>
+      <input type="text" id="nmTitle" placeholder="ชื่อข่าว เช่น NFP" style="flex:2;min-width:160px;">
+      <button onclick="saveManualNews()" style="background:var(--lab);border-color:var(--lab);color:#0a0c0f;">💾 บันทึก</button>
+    </div>
+    <div class="nmdl-footer">
+      <span id="newsFooterInfo">—</span>
+      <div style="display:flex;gap:8px;">
+        <button onclick="toggleManualForm()">✎ เพิ่มข่าวเอง</button>
+        <button onclick="refreshNews(true)" title="บังคับดึงข้อมูลใหม่ทันที (ปกติระบบดึงอัตโนมัติสัปดาห์ละครั้งทุกวันจันทร์อยู่แล้ว เพื่อลดโอกาสโดน rate limit จาก ForexFactory)">🔄 รีเฟรชตอนนี้</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"><span class="ti" id="toastIcon">✓</span><span id="toastMsg">Saved</span></div>
 
 <script>
@@ -2429,6 +2522,201 @@ async function loadFromStorage(){
 }
 function updateSBdg(s){document.getElementById('storageDot').style.background=s?'var(--green)':'var(--gold)';document.getElementById('storageInfo').textContent=`Saved · ${state.trades.length} trades`;}
 
+/* NEWS CALENDAR — fetch chain: ForexFactory JSON -> CORS proxy -> IndexedDB cache -> manual entries only */
+const NEWS_CACHE_KEY='newsCache_v1';
+const NEWS_MANUAL_KEY='newsManual_v1';
+let newsState={events:[],manual:[],filter:'all',loaded:false,lastFetch:null};
+
+function fmtBkkTime(d){return new Intl.DateTimeFormat('th-TH',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Bangkok'}).format(d);}
+function fmtBkkDateKey(d){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);const o={};parts.forEach(p=>o[p.type]=p.value);return `${o.year}-${o.month}-${o.day}`;}
+function bkkHour(d){return parseInt(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',hour12:false}).format(d),10);}
+function sessionForBkkHour(h){if(h>=6&&h<14)return 'Asian';if(h>=14&&h<19)return 'London';return 'NY';}
+function escapeHtml(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function mapFFEvents(data){
+  return (data||[]).map((e,i)=>({
+    id:'ff_'+i+'_'+(e.title||'').replace(/\s+/g,''),
+    title:e.title||'Untitled',
+    country:(e.country||'').toUpperCase(),
+    impact:e.impact||'Low',
+    dateISO:e.date,
+    forecast:e.forecast||'',
+    previous:e.previous||'',
+    source:'ff'
+  })).filter(e=>e.dateISO&&!isNaN(new Date(e.dateISO).getTime()));
+}
+async function fetchFFNewsDirect(){
+  const res=await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json',{cache:'no-store'});
+  if(!res.ok)throw new Error('FF direct fetch failed: '+res.status);
+  return mapFFEvents(await res.json());
+}
+async function fetchFFNewsViaProxy(){
+  const proxyUrl='https://corsproxy.io/?url='+encodeURIComponent('https://nfs.faireconomy.media/ff_calendar_thisweek.json');
+  const res=await fetch(proxyUrl,{cache:'no-store'});
+  if(!res.ok)throw new Error('FF proxy fetch failed: '+res.status);
+  return mapFFEvents(await res.json());
+}
+async function loadManualNews(){
+  try{
+    const raw=IDB_SUPPORTED?await idbGet(NEWS_MANUAL_KEY):localStorage.getItem(NEWS_MANUAL_KEY);
+    if(raw){const parsed=typeof raw==='string'?JSON.parse(raw):raw;if(Array.isArray(parsed))return parsed;}
+  }catch(e){console.error('loadManualNews error:',e);}
+  return [];
+}
+async function saveManualNewsList(list){
+  const data=JSON.stringify(list);
+  try{if(IDB_SUPPORTED)await idbSet(NEWS_MANUAL_KEY,data);else localStorage.setItem(NEWS_MANUAL_KEY,data);}
+  catch(e){console.error('saveManualNewsList error:',e);}
+}
+async function cacheFFNews(list,weekKey){
+  const data=JSON.stringify({events:list,fetchedAt:new Date().toISOString(),weekKey});
+  try{if(IDB_SUPPORTED)await idbSet(NEWS_CACHE_KEY,data);else localStorage.setItem(NEWS_CACHE_KEY,data);}
+  catch(e){console.error('cacheFFNews error:',e);}
+}
+async function loadCachedFFNews(){
+  try{
+    const raw=IDB_SUPPORTED?await idbGet(NEWS_CACHE_KEY):localStorage.getItem(NEWS_CACHE_KEY);
+    if(raw)return typeof raw==='string'?JSON.parse(raw):raw;
+  }catch(e){console.error('loadCachedFFNews error:',e);}
+  return null;
+}
+// Monday-anchored week key (Asia/Bangkok) — cache is considered fresh until the following Monday
+function getMondayWeekKeyBkk(){
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const o={};parts.forEach(p=>o[p.type]=p.value);
+  const wd=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',weekday:'short'}).format(new Date());
+  const dowMap={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+  const dow=dowMap[wd];
+  const diffToMonday=(dow===0)?6:(dow-1);
+  const utcMidnight=Date.UTC(+o.year,+o.month-1,+o.day);
+  const monday=new Date(utcMidnight-diffToMonday*86400000);
+  return `${monday.getUTCFullYear()}-${String(monday.getUTCMonth()+1).padStart(2,'0')}-${String(monday.getUTCDate()).padStart(2,'0')}`;
+}
+// forceFetch=true bypasses the weekly cache and hits the network chain immediately (used by the manual refresh button)
+async function refreshNews(forceFetch){
+  newsState.manual=await loadManualNews();
+  const currentWeekKey=getMondayWeekKeyBkk();
+  const cached=await loadCachedFFNews();
+  const cacheIsCurrentWeek=cached&&Array.isArray(cached.events)&&cached.weekKey===currentWeekKey;
+
+  if(cacheIsCurrentWeek&&!forceFetch){
+    // Already fetched this week (policy: once per week, refreshed every Monday) — no need to hit the network
+    newsState.events=cached.events;
+    newsState.lastFetch=cached.fetchedAt;
+    newsState.loaded=true;
+    renderNewsWidget();renderNewsModal();
+    if(document.getElementById('calGrid').innerHTML)renderCalendar();
+    return;
+  }
+
+  let ffEvents=null,usedCache=false;
+  try{
+    ffEvents=await fetchFFNewsDirect();
+  }catch(e1){
+    console.warn('FF direct fetch failed, trying proxy:',e1.message);
+    try{
+      ffEvents=await fetchFFNewsViaProxy();
+    }catch(e2){
+      console.warn('FF proxy fetch failed too, falling back to cache:',e2.message);
+      if(cached&&Array.isArray(cached.events)){ffEvents=cached.events;usedCache=true;newsState.lastFetch=cached.fetchedAt;}
+      else ffEvents=[];
+    }
+  }
+  if(!usedCache&&ffEvents&&ffEvents.length){cacheFFNews(ffEvents,currentWeekKey).catch(()=>{});newsState.lastFetch=new Date().toISOString();}
+  newsState.events=ffEvents||[];
+  newsState.loaded=true;
+  renderNewsWidget();
+  renderNewsModal();
+  if(document.getElementById('calGrid').innerHTML)renderCalendar();
+  if(forceFetch)showToast(usedCache?'info':(ffEvents&&ffEvents.length?'ok':'err'),usedCache?'ดึงข่าวสดไม่สำเร็จ — ใช้ cache ล่าสุดแทน':(ffEvents&&ffEvents.length?`โหลดข่าว ${ffEvents.length} รายการสำเร็จ`:'โหลดข่าวไม่สำเร็จ — ลองเพิ่มข่าวเองได้'));
+}
+function allNewsEvents(){
+  return [...newsState.events,...newsState.manual].map(e=>({...e,_d:new Date(e.dateISO)})).filter(e=>!isNaN(e._d.getTime())).sort((a,b)=>a._d-b._d);
+}
+function renderNewsWidget(){
+  const w=document.getElementById('newsWidget');
+  if(!w)return;
+  const dot=document.getElementById('newsWidgetDot'),titleEl=document.getElementById('newsWidgetTitle'),timeEl=document.getElementById('newsWidgetTime'),countEl=document.getElementById('newsWidgetCount');
+  const now=new Date();
+  const upcoming=allNewsEvents().filter(e=>e._d>=now);
+  if(!upcoming.length){
+    w.classList.add('empty');dot.className='news-dot low';
+    titleEl.textContent=newsState.loaded?'ไม่มีข่าวที่กำลังจะมาถึง':'กำลังโหลดข่าว...';
+    timeEl.textContent='';countEl.textContent='';
+    return;
+  }
+  const nextHigh=upcoming.find(e=>(e.impact||'').toLowerCase()==='high');
+  const next=nextHigh||upcoming[0];
+  w.classList.remove('empty');
+  dot.className='news-dot '+(next.impact||'low').toLowerCase();
+  titleEl.textContent=`${next.country||''} ${next.title}`.trim();
+  timeEl.textContent=fmtBkkTime(next._d);
+  const diffMin=Math.round((next._d-now)/60000);
+  countEl.textContent=diffMin<60?`ในอีก ${diffMin} นาที`:diffMin<1440?`ในอีก ${Math.round(diffMin/60)} ชม.`:`ในอีก ${Math.round(diffMin/1440)} วัน`;
+}
+setInterval(renderNewsWidget,30000);
+function openNewsModal(){document.getElementById('newsModal').classList.add('show');renderNewsModal();if(!newsState.loaded)refreshNews(false);}
+function closeNewsModal(){hideMdl('newsModal');}
+function setNewsFilter(f){newsState.filter=f;document.querySelectorAll('.nf-chip').forEach(b=>b.classList.toggle('active',b.dataset.f===f));renderNewsModal();}
+function renderNewsModal(){
+  const body=document.getElementById('newsModalBody'),footer=document.getElementById('newsFooterInfo');
+  if(!body)return;
+  let all=allNewsEvents();
+  const now=new Date();
+  if(newsState.filter==='high')all=all.filter(e=>(e.impact||'').toLowerCase()==='high');
+  if(newsState.filter==='usd')all=all.filter(e=>(e.country||'').toUpperCase()==='USD');
+  if(newsState.filter==='today'){
+    const todayKey=fmtBkkDateKey(now),tmrKey=fmtBkkDateKey(new Date(now.getTime()+86400000));
+    all=all.filter(e=>{const k=fmtBkkDateKey(e._d);return k===todayKey||k===tmrKey;});
+  }
+  if(!all.length){
+    body.innerHTML='<div style="color:var(--text-2);font-size:12px;text-align:center;padding:30px 0;">ไม่พบข่าวตามตัวกรองนี้ — ลอง "เพิ่มข่าวเอง" ได้</div>';
+  }else{
+    const groups={};
+    all.forEach(e=>{const k=fmtBkkDateKey(e._d);if(!groups[k])groups[k]=[];groups[k].push(e);});
+    const keys=Object.keys(groups).sort();
+    body.innerHTML=keys.map(k=>{
+      const dObj=new Date(k+'T00:00:00+07:00');
+      const dispDate=new Intl.DateTimeFormat('th-TH',{weekday:'short',day:'numeric',month:'short',timeZone:'Asia/Bangkok'}).format(dObj);
+      const rows=groups[k].map(e=>{
+        const impactIcon=(e.impact||'').toLowerCase()==='high'?'🔴':(e.impact||'').toLowerCase()==='medium'?'🟠':'⚪';
+        const isPast=e._d<now;
+        const sess=sessionForBkkHour(bkkHour(e._d));
+        const removeBtn=e.source==='manual'?`<button class="nrmbtn" onclick="removeManualNews('${e.id}')" title="ลบ">✕</button>`:'';
+        return `<div class="nrow${isPast?' past':''}"><span class="ntime">${fmtBkkTime(e._d)}</span><span class="ncur">${e.country||'-'}</span><span class="ntxt">${impactIcon} ${escapeHtml(e.title)} <span style="color:var(--text-2);font-size:9px;">· ${sess}</span></span><span class="nfp">${e.forecast?('F:'+escapeHtml(e.forecast)+' '):''}${e.previous?('P:'+escapeHtml(e.previous)):''}</span>${removeBtn}</div>`;
+      }).join('');
+      return `<div class="nday-group"><div class="nday-title"><span>${dispDate}</span><span>${groups[k].length} ข่าว</span></div>${rows}</div>`;
+    }).join('');
+  }
+  footer.textContent=newsState.lastFetch?`อัปเดตข้อมูลข่าวล่าสุด: ${new Date(newsState.lastFetch).toLocaleString('th-TH')}`:'ยังไม่มีข้อมูลข่าวจากอินเทอร์เน็ต';
+}
+function toggleManualForm(){document.getElementById('nManualForm').classList.toggle('show');}
+async function saveManualNews(){
+  const dateVal=document.getElementById('nmDate').value;
+  const timeVal=document.getElementById('nmTime').value;
+  const currency=document.getElementById('nmCurrency').value;
+  const impact=document.getElementById('nmImpact').value;
+  const title=document.getElementById('nmTitle').value.trim();
+  if(!dateVal||!timeVal||!title){showToast('err','กรอกวันที่ เวลา และชื่อข่าวให้ครบ');return;}
+  const d=new Date(`${dateVal}T${timeVal}:00+07:00`);
+  if(isNaN(d.getTime())){showToast('err','วันที่/เวลาไม่ถูกต้อง');return;}
+  const entry={id:'manual_'+Date.now(),title,country:currency,impact,dateISO:d.toISOString(),forecast:'',previous:'',source:'manual'};
+  newsState.manual.push(entry);
+  await saveManualNewsList(newsState.manual);
+  document.getElementById('nmTitle').value='';
+  showToast('ok','เพิ่มข่าวสำเร็จ');
+  renderNewsModal();renderNewsWidget();
+  if(document.getElementById('calGrid').innerHTML)renderCalendar();
+}
+async function removeManualNews(id){
+  newsState.manual=newsState.manual.filter(e=>e.id!==id);
+  await saveManualNewsList(newsState.manual);
+  renderNewsModal();renderNewsWidget();
+  if(document.getElementById('calGrid').innerHTML)renderCalendar();
+}
+function highImpactDatesSet(){const s=new Set();allNewsEvents().forEach(e=>{if((e.impact||'').toLowerCase()==='high')s.add(fmtBkkDateKey(e._d));});return s;}
+refreshNews(false);
+
 /* EXPORT/IMPORT */
 function exportCSV(){if(!state.trades.length){showToast('info','ยังไม่มี trade');return;}const h=['#','Date','Dir','Session','Experiment','Entry','SL$','TP$','RR','Lot','Lev','Risk%','Risk$','Fibo','MTF','Tags','Outcome','PnL($)','Duration','Note'];const rows=state.trades.map(t=>[t.no,t.date,t.dir,t.session,`"${t.expName||''}"`,t.entry,t.sl,t.tp,t.rr,t.lot,t.leverage,t.riskPct,t.riskAmt||'',`"${t.fibo||''}"`,t.mtf,`"${(t.tags||[]).join(', ')}"`,t.outcome,t.pnl.toFixed(2),t.duration||'',`"${(t.note||'').replace(/"/g,'""')}"`]);const csv=[h.join(','),...rows.map(r=>r.join(','))].join('\n');const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`SMC_Lab_${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url);showToast('ok',`Export CSV — ${state.trades.length} trades`);}
 function exportJSON(){if(!state.trades.length){showToast('info','ยังไม่มี trade');return;}const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),version:'2.0-lab',trades:state.trades},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`SMC_Lab_${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);showToast('ok',`Export JSON`);}
@@ -2448,7 +2736,7 @@ function saveStartBalance(){const v=parseFloat(document.getElementById('startBal
 function openEditNote(id){const t=state.trades.find(x=>x.id===id);if(!t)return;document.getElementById('editNoteTradeId').value=id;document.getElementById('editNoteText').value=t.note||'';const dur=t.duration||'';const hm=dur.match(/(\d+)h/);const mm=dur.match(/(\d+)m/);document.getElementById('editHours').value=hm?hm[1]:'';document.getElementById('editMinutes').value=mm?mm[1]:'';document.getElementById('editNoteModal').classList.add('show');setTimeout(()=>document.getElementById('editNoteText').focus(),100);}
 function saveEditNote(){const id=parseInt(document.getElementById('editNoteTradeId').value);const note=document.getElementById('editNoteText').value.trim();const h=parseInt(document.getElementById('editHours').value)||0;const m=parseInt(document.getElementById('editMinutes').value)||0;const dur=((h?h+'h ':'')+( m?m+'m':'')).trim();const t=state.trades.find(x=>x.id===id);if(!t)return;t.note=note;t.duration=dur;saveToStorage();hideMdl('editNoteModal');renderLog();showToast('ok','บันทึก Note');}
 function showCopyMdl(text){document.getElementById('copyModalText').value=text;document.getElementById('copyModal').classList.add('show');setTimeout(()=>document.getElementById('copyModalText').select(),100);}
-['clearModal','deleteExpModal','deleteTradeModal','instrumentModal','startBalModal','editNoteModal','editTradeModal','copyModal'].forEach(id=>{document.getElementById(id).addEventListener('click',function(e){if(e.target===this)hideMdl(id);});});
+['clearModal','deleteExpModal','deleteTradeModal','instrumentModal','startBalModal','editNoteModal','editTradeModal','copyModal','newsModal'].forEach(id=>{document.getElementById(id).addEventListener('click',function(e){if(e.target===this)hideMdl(id);});});
 
 /* HAMBURGER MENU */
 function toggleHamburger(){
@@ -2483,6 +2771,7 @@ function renderCalendar(){
   // Build trade map
   const tmap={};
   state.trades.forEach(t=>{if(!t.date)return;const d=t.date;if(!tmap[d])tmap[d]=[];tmap[d].push(t);});
+  const newsDates=(typeof highImpactDatesSet==='function')?highImpactDatesSet():new Set();
   let html=DAYS.map(d=>`<div class="cal-dow">${d}</div>`).join('');
   // Empty cells before first
   for(let i=0;i<first;i++)html+=`<div class="cal-day other-month"></div>`;
@@ -2493,7 +2782,9 @@ function renderCalendar(){
     const pnl=dts.reduce((a,t)=>a+t.pnl,0);
     const dots=dts.map(t=>`<div class="cal-dot ${t.outcome.toLowerCase()}"></div>`).join('');
     const pnlHtml=dts.length?`<div class="cal-pnl ${pnl>=0?'pos':'neg'}">${pnl>=0?'+':''}$${Math.abs(pnl).toFixed(0)}</div>`:'';
+    const newsBadge=newsDates.has(dateStr)?`<div class="cal-news" title="มีข่าว High Impact วันนี้">🔴</div>`:'';
     html+=`<div class="cal-day${dts.length?' has-trades':''}${isToday?' today':''}" ${dts.length?`onclick="filterByDate('${dateStr}')" title="${dts.length} trades"`:''}>
+      ${newsBadge}
       <div class="cal-dn">${d}</div>
       <div class="cal-dots">${dots}</div>
       ${pnlHtml}
