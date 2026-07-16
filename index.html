@@ -205,6 +205,12 @@ body{background:var(--bg-0);color:var(--text-0);font-family:-apple-system,BlinkM
 .stag.active{background:#1a2a40;border-color:var(--blue);color:var(--blue);}
 .stag:hover:not(.active){border-color:var(--border-light);color:var(--text-0);}
 
+/* NOTE TAGS — separate from scoring tags, no score impact */
+.ntag{padding:5px 10px;border-radius:6px;border:1px solid #0d6d5c;background:var(--bg-3);color:#5eead4;font-size:10px;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.04em;user-select:none;}
+.ntag.active{background:#062a24;border-color:#14b8a6;color:#5eead4;box-shadow:0 0 0 1px #14b8a6 inset;}
+.ntag:hover{border-color:#14b8a6;}
+.ntagchip{font-size:9px;padding:2px 7px;border-radius:4px;background:#062a24;color:#5eead4;border:1px solid #0d6d5c;font-weight:600;display:inline-flex;align-items:center;gap:4px;}
+
 /* CHECKLIST */
 .chklist{display:flex;flex-direction:column;gap:8px;}
 .chkitem{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-1);}
@@ -901,6 +907,19 @@ body{background:var(--bg-0);color:var(--text-0);font-family:-apple-system,BlinkM
       <span style="color:var(--text-2);font-size:9px;margin-left:6px;">(vs planned <span id="plannedRRVal"></span>)</span>
     </div>
     </div><!-- /detail-fields -->
+    <div class="fg" style="margin-bottom:8px;">
+      <label class="flbl">🏷️ Note Tags <span style="color:var(--text-2);font-size:8px;">(แยกจาก Scoring — ไม่มีผลต่อคะแนน)</span></label>
+      <div class="tgg" id="noteTagGrid" style="margin-top:6px;"></div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <input type="text" id="newNoteTagInput" placeholder="เพิ่ม note tag..." maxlength="24"
+          style="flex:1;background:var(--bg-3);border:1px solid var(--border);border-radius:6px;padding:6px 9px;color:var(--text-0);font-size:11px;outline:none;"
+          onkeydown="if(event.key==='Enter')addNoteTag()"
+          onfocus="this.style.borderColor='#14b8a6'" onblur="this.style.borderColor='var(--border)'"/>
+        <button onclick="addNoteTag()"
+          style="padding:6px 12px;border-radius:6px;border:1px solid #0d6d5c;background:transparent;color:#5eead4;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;"
+          onmouseover="this.style.background='#062a24'" onmouseout="this.style.background='transparent'">+ Add</button>
+      </div>
+    </div>
     <textarea class="ntarea" id="tradeNote" placeholder="เหตุผล setup, สภาพตลาด, ข้อสังเกต..."></textarea>
     <!-- Image Attachment -->
     <div class="detail-fields" style="margin-top:8px;">
@@ -1090,6 +1109,16 @@ body{background:var(--bg-0);color:var(--text-0);font-family:-apple-system,BlinkM
   </div>
 
   <div class="panel">
+    <div class="phdr" style="cursor:pointer;" onclick="toggleNTP()">
+      <span class="ptitle">📝 Note Tag Pairs <span style="font-size:9px;color:var(--text-2);font-weight:400;">(ไม่รวมคะแนน)</span></span>
+      <span id="ntpToggle" style="font-size:12px;color:var(--text-2);">▾</span>
+    </div>
+    <div id="ntpBody" class="pbody">
+      <div id="noteTagPairGrid" class="tpaig"><div style="color:var(--text-2);font-size:12px;">ต้องการ trades ≥2 ที่มี note tags ≥2</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
     <div class="phdr" style="cursor:pointer;" onclick="toggleMistakeAnalysis()">
       <span class="ptitle">🚨 Mistake Analysis</span>
       <span style="font-size:9px;color:var(--text-2);margin-left:8px;">% ความถี่ + ผลกระทบต่อ PnL</span>
@@ -1122,7 +1151,7 @@ body{background:var(--bg-0);color:var(--text-0);font-family:-apple-system,BlinkM
 <div class="mbk" id="deleteExpModal"><div class="mdl"><div class="mdlico">🧪</div><div class="mdltitle" id="deleteExpTitle">ลบ Experiment?</div><div class="mdldesc" id="deleteExpDesc">Trades ยังอยู่ในระบบ</div><div class="mdlact"><button class="mcancel" onclick="hideMdl('deleteExpModal')">ยกเลิก</button><button class="mconfirm" onclick="confirmDeleteExp()" style="background:var(--red);">🗑 ลบ</button></div></div></div>
 <div class="mbk" id="instrumentModal"><div class="mdl"><div class="mdlico">📈</div><div class="mdltitle">ตั้งชื่อ Instrument</div><div class="mdldesc">เช่น XAUUSD, EURUSD, BTC/USD, NQ</div><input type="text" id="instrumentInput" maxlength="20" style="width:100%;background:#0a0c0f;border:1px solid #2a3240;border-radius:8px;padding:10px 12px;color:#e8edf5;font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;outline:none;margin-bottom:16px;" placeholder="XAUUSD" onkeydown="if(event.key==='Enter')saveInstrument()"/><div class="mdlact"><button class="mcancel" onclick="hideMdl('instrumentModal')">ยกเลิก</button><button class="mconfirm" style="background:var(--gold);color:#000;" onclick="saveInstrument()">✓ ตั้งค่า</button></div></div></div>
 <div class="mbk" id="startBalModal"><div class="mdl"><div class="mdlico">💰</div><div class="mdltitle">Starting Balance</div><div class="mdldesc">ยอดเงินตั้งต้นของพอร์ต — ใช้คำนวณ % Growth จาก PnL สะสม</div><input type="number" id="startBalInput" min="1" step="100" style="width:100%;background:#0a0c0f;border:1px solid #2a3240;border-radius:8px;padding:10px 12px;color:#e8edf5;font-size:14px;font-weight:700;font-family:'Consolas','Courier New',monospace;outline:none;margin-bottom:16px;" placeholder="10000" onkeydown="if(event.key==='Enter')saveStartBalance()"/><div class="mdlact"><button class="mcancel" onclick="hideMdl('startBalModal')">ยกเลิก</button><button class="mconfirm" style="background:var(--gold);color:#000;" onclick="saveStartBalance()">✓ บันทึก</button></div></div></div>
-<div class="mbk" id="editNoteModal"><div class="mdl" style="max-width:480px;"><div class="mdlico">✏️</div><div class="mdltitle">แก้ไข Note & Duration</div><input type="hidden" id="editNoteTradeId"/><div style="margin-bottom:8px;"><label style="font-size:9px;color:var(--text-2);text-transform:uppercase;letter-spacing:.1em;">⏱ Duration</label><div style="display:flex;gap:6px;margin-top:4px;"><input type="number" id="editHours" placeholder="h" min="0" style="width:70px;background:#0a0c0f;border:1px solid #2a3240;border-radius:6px;padding:7px 9px;color:#e8edf5;font-size:12px;outline:none;"/><span style="color:var(--text-2);align-self:center;">h</span><input type="number" id="editMinutes" placeholder="m" min="0" max="59" style="width:70px;background:#0a0c0f;border:1px solid #2a3240;border-radius:6px;padding:7px 9px;color:#e8edf5;font-size:12px;outline:none;"/><span style="color:var(--text-2);align-self:center;">m</span></div></div><label style="font-size:9px;color:var(--text-2);text-transform:uppercase;letter-spacing:.1em;">Note</label><textarea id="editNoteText" style="width:100%;height:120px;margin-top:4px;background:#0a0c0f;border:1px solid #2a3240;border-radius:8px;padding:10px;color:#e8edf5;font-size:12px;resize:vertical;outline:none;margin-bottom:16px;font-family:inherit;" placeholder="เพิ่มหรือแก้ไข note..."></textarea><div class="mdlact"><button class="mcancel" onclick="hideMdl('editNoteModal')">ยกเลิก</button><button class="mconfirm" style="background:var(--gold);color:#000;" onclick="saveEditNote()">💾 บันทึก</button></div></div></div>
+<div class="mbk" id="editNoteModal"><div class="mdl" style="max-width:480px;"><div class="mdlico">✏️</div><div class="mdltitle">แก้ไข Note & Duration</div><input type="hidden" id="editNoteTradeId"/><div style="margin-bottom:8px;"><label style="font-size:9px;color:var(--text-2);text-transform:uppercase;letter-spacing:.1em;">⏱ Duration</label><div style="display:flex;gap:6px;margin-top:4px;"><input type="number" id="editHours" placeholder="h" min="0" style="width:70px;background:#0a0c0f;border:1px solid #2a3240;border-radius:6px;padding:7px 9px;color:#e8edf5;font-size:12px;outline:none;"/><span style="color:var(--text-2);align-self:center;">h</span><input type="number" id="editMinutes" placeholder="m" min="0" max="59" style="width:70px;background:#0a0c0f;border:1px solid #2a3240;border-radius:6px;padding:7px 9px;color:#e8edf5;font-size:12px;outline:none;"/><span style="color:var(--text-2);align-self:center;">m</span></div></div><label style="font-size:9px;color:var(--text-2);text-transform:uppercase;letter-spacing:.1em;">Note</label><textarea id="editNoteText" style="width:100%;height:120px;margin-top:4px;background:#0a0c0f;border:1px solid #2a3240;border-radius:8px;padding:10px;color:#e8edf5;font-size:12px;resize:vertical;outline:none;margin-bottom:12px;font-family:inherit;" placeholder="เพิ่มหรือแก้ไข note..."></textarea><div style="margin-bottom:16px;"><label style="font-size:9px;color:var(--text-2);text-transform:uppercase;letter-spacing:.1em;">🏷️ Note Tags <span style="text-transform:none;letter-spacing:0;">(ไม่มีผลต่อคะแนน)</span></label><div class="tgg" id="editNoteTagChips" style="margin-top:6px;"></div><div style="display:flex;gap:6px;margin-top:8px;"><input type="text" id="editNoteTagInput" placeholder="เพิ่ม note tag..." maxlength="24" style="flex:1;background:#0a0c0f;border:1px solid #2a3240;border-radius:6px;padding:7px 9px;color:#e8edf5;font-size:11px;outline:none;" onkeydown="if(event.key==='Enter')addEditNoteTag()"/><button onclick="addEditNoteTag()" style="padding:6px 12px;border-radius:6px;border:1px solid #0d6d5c;background:transparent;color:#5eead4;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">+ Add</button></div></div><div class="mdlact"><button class="mcancel" onclick="hideMdl('editNoteModal')">ยกเลิก</button><button class="mconfirm" style="background:var(--gold);color:#000;" onclick="saveEditNote()">💾 บันทึก</button></div></div></div>
 
 <!-- FULL EDIT TRADE MODAL -->
 <div class="mbk" id="editTradeModal">
@@ -1230,7 +1259,7 @@ const LAB_WF=[
   {t:'Analyze ≥20',d:'ดู WR/EV/Tag Performance หลัง ≥20 trades'},
 ];
 
-let state={direction:'BUY',outcome:null,activeTags:[],trades:[],tfBias:{0:'bull',1:'bull',2:'bull'},logFilter:'ALL',logView:'card',lab:{name:'',tf:['D1','H4','H1'],rr:3,riskPct:1,hypothesis:''},tradeQuality:null,resultQuality:null};
+let state={direction:'BUY',outcome:null,activeTags:[],noteTags:[],trades:[],tfBias:{0:'bull',1:'bull',2:'bull'},logFilter:'ALL',logView:'card',lab:{name:'',tf:['D1','H4','H1'],rr:3,riskPct:1,hypothesis:''},tradeQuality:null,resultQuality:null};
 let currentLeverage=100;
 let instrumentName=localStorage.getItem('smc_instrument')||'XAUUSD';
 const SB_KEY='smc_starting_balance_v1';
@@ -1242,7 +1271,7 @@ window.onload=()=>{
   document.getElementById('tradeDate').value=now.toISOString().split('T')[0];
   document.getElementById('tradeTime').value=now.toTimeString().slice(0,5);
   document.getElementById('instrumentName').textContent=instrumentName;
-  renderTFGrid(); renderWF(); renderSMCTags();
+  renderTFGrid(); renderWF(); renderSMCTags(); renderNoteTags();
   calcSLTP(); calcLot(); updateChecklist();
   setLogView('card');
   renderExpSelector('__new__'); renderExpTracker(); renderExpFilterTags();
@@ -1456,6 +1485,19 @@ function loadCustomTags(){try{return JSON.parse(localStorage.getItem(CTK)||'[]')
 function saveCustomTags(t){localStorage.setItem(CTK,JSON.stringify(t));}
 function addCustomTag(){const inp=document.getElementById('newTagInput');const v=inp.value.trim();if(!v)return;const ex=loadCustomTags();if(ex.includes(v)||SMC_TAGS.includes(v)){showToast('info',`Tag "${v}" มีอยู่แล้ว`);return;}ex.push(v);saveCustomTags(ex);inp.value='';renderSMCTags();showToast('ok',`เพิ่ม tag "${v}"`);}
 
+/* NOTE TAGS — freeform tags attached to note, separate from scoring tags. Support tag-pairing analysis but never counted in checklist/score. */
+const NTK='smc_note_tags_v1';
+function loadNoteTagsHistory(){try{return JSON.parse(localStorage.getItem(NTK)||'[]');}catch{return[];}}
+function saveNoteTagsHistory(t){localStorage.setItem(NTK,JSON.stringify(t));}
+function renderNoteTags(){
+  const grid=document.getElementById('noteTagGrid');if(!grid)return;
+  const hist=loadNoteTagsHistory();
+  grid.innerHTML=hist.length?hist.map(t=>{const on=state.noteTags.includes(t);return`<span class="ntag ${on?'active':''}" onclick="toggleNoteTag('${t}')">${t}<span onclick="event.stopPropagation();removeNoteTagFromHistory('${t}')" style="margin-left:4px;opacity:.5;font-size:9px;cursor:pointer;" onmouseover="this.style.opacity=1;this.style.color='var(--red)'" onmouseout="this.style.opacity=.5;this.style.color=''">x</span></span>`;}).join(''):'<span style="font-size:10px;color:var(--text-2);">ยังไม่มี note tag — พิมพ์เพิ่มด้านล่าง</span>';
+}
+function toggleNoteTag(t){const i=state.noteTags.indexOf(t);if(i>=0)state.noteTags.splice(i,1);else state.noteTags.push(t);renderNoteTags();}
+function removeNoteTagFromHistory(t){saveNoteTagsHistory(loadNoteTagsHistory().filter(x=>x!==t));state.noteTags=state.noteTags.filter(x=>x!==t);renderNoteTags();}
+function addNoteTag(){const inp=document.getElementById('newNoteTagInput');const v=inp.value.trim();if(!v)return;const hist=loadNoteTagsHistory();if(!hist.includes(v)){hist.push(v);saveNoteTagsHistory(hist);}if(!state.noteTags.includes(v))state.noteTags.push(v);inp.value='';renderNoteTags();showToast('ok',`เพิ่ม note tag "${v}"`);}
+
 /* DIR / OUTCOME */
 function setDir(d){state.direction=d;document.getElementById('btnBuy').classList.toggle('active',d==='BUY');document.getElementById('btnSell').classList.toggle('active',d==='SELL');calcSLTP();}
 function setOutcome(o){state.outcome=o;['Win','Loss','BE'].forEach(x=>document.getElementById('btn'+x).classList.toggle('active',x.toUpperCase()===o));updateChecklist();}
@@ -1559,7 +1601,7 @@ function addTrade(){
     if(pnlInput===''){alert('กรุณาใส่ PnL ($)');return;}
     const pnl=parseFloat(pnlInput)||0;
     const mistakes=getMistakes();
-    const trade={id:Date.now(),no:state.trades.length+1,date,time,session,entry:'—',sl:'—',tp:'—',rr:'—',fibo:'',mtf:getMTF(),tags:[...state.activeTags],outcome:state.outcome,pnl,lot:'—',leverage:currentLeverage,riskPct:'—',riskAmt:'',balance:'',dir:state.direction,expName:state.lab.name||'Unnamed',expTF:[...state.lab.tf],duration:'',hypothesis:state.lab.hypothesis,note,exitPrice:null,realRR:null,mae:null,mfe:null,img:null,needsDetail:true,checkPct:0,tradeQuality:state.tradeQuality,resultQuality:state.resultQuality,mistakes};
+    const trade={id:Date.now(),no:state.trades.length+1,date,time,session,entry:'—',sl:'—',tp:'—',rr:'—',fibo:'',mtf:getMTF(),tags:[...state.activeTags],noteTags:[...state.noteTags],outcome:state.outcome,pnl,lot:'—',leverage:currentLeverage,riskPct:'—',riskAmt:'',balance:'',dir:state.direction,expName:state.lab.name||'Unnamed',expTF:[...state.lab.tf],duration:'',hypothesis:state.lab.hypothesis,note,exitPrice:null,realRR:null,mae:null,mfe:null,img:null,needsDetail:true,checkPct:0,tradeQuality:state.tradeQuality,resultQuality:state.resultQuality,mistakes};
     state.trades.push(trade);saveToStorage();
     renderAll();
     showToast('ok',`Quick Add #${trade.no} — ${trade.outcome} ${trade.pnl>=0?'+':''}$${Math.abs(trade.pnl).toFixed(2)} (ต้องเติม detail)`);
@@ -1590,7 +1632,7 @@ function addTrade(){
   if(exitP&&entry&&sl){const diff=state.direction==='BUY'?exitP-entry:entry-exitP;realRR=parseFloat((diff/sl).toFixed(2));}
   const pnl=lot>0?(state.outcome==='WIN'?lot*100*(realRR?sl*realRR:tp):state.outcome==='LOSS'?-(lot*100*sl):0):(state.outcome==='WIN'?(realRR?sl*realRR:tp):state.outcome==='LOSS'?-sl:0);
   const mistakes=getMistakes();
-  const trade={id:Date.now(),no:state.trades.length+1,date,time,session,entry:entry.toFixed(2),sl:sl.toFixed(2),tp:tp.toFixed(2),rr:`1:${rr.toFixed(1)}`,fibo,poi,marketCond,mental,mtf:getMTF(),tags:[...state.activeTags],outcome:state.outcome,pnl,lot:lot.toFixed(2),leverage:currentLeverage,riskPct:rp.toFixed(1),riskAmt:riskAmt.toFixed(2),balance:bal.toFixed(0),dir:state.direction,expName:state.lab.name||'Unnamed',expTF:[...state.lab.tf],duration:getDurStr(),hypothesis:state.lab.hypothesis,note,exitPrice:exitP,realRR,mae,mfe,img:currentImgData||null,checkPct,tradeQuality:state.tradeQuality,resultQuality:state.resultQuality,mistakes};
+  const trade={id:Date.now(),no:state.trades.length+1,date,time,session,entry:entry.toFixed(2),sl:sl.toFixed(2),tp:tp.toFixed(2),rr:`1:${rr.toFixed(1)}`,fibo,poi,marketCond,mental,mtf:getMTF(),tags:[...state.activeTags],noteTags:[...state.noteTags],outcome:state.outcome,pnl,lot:lot.toFixed(2),leverage:currentLeverage,riskPct:rp.toFixed(1),riskAmt:riskAmt.toFixed(2),balance:bal.toFixed(0),dir:state.direction,expName:state.lab.name||'Unnamed',expTF:[...state.lab.tf],duration:getDurStr(),hypothesis:state.lab.hypothesis,note,exitPrice:exitP,realRR,mae,mfe,img:currentImgData||null,checkPct,tradeQuality:state.tradeQuality,resultQuality:state.resultQuality,mistakes};
   state.trades.push(trade);saveToStorage();
   const isLucky=trade.outcome==='WIN'&&trade.checkPct<60;
   renderAll();
@@ -1601,7 +1643,7 @@ function addTrade(){
 
 /* CLEAR FORM */
 function clearForm(){
-  state.outcome=null;state.activeTags=[];state.tradeQuality=null;state.resultQuality=null;
+  state.outcome=null;state.activeTags=[];state.noteTags=[];state.tradeQuality=null;state.resultQuality=null;
   ['Win','Loss','BE'].forEach(x=>document.getElementById('btn'+x).classList.remove('active'));
   document.getElementById('tradeNote').value='';document.getElementById('tradeHours').value='';document.getElementById('tradeMinutes').value='';
   document.getElementById('actualExitPrice').value='';document.getElementById('tradeMae').value='';document.getElementById('tradeMfe').value='';
@@ -1615,7 +1657,7 @@ function clearForm(){
   removeImg();
   document.getElementById('rrTarget').value=state.lab.rr;
   document.getElementById('riskPct').value=state.lab.riskPct||1;
-  setRR(state.lab.rr,true);renderSMCTags();calcSLTP();updateChecklist();
+  setRR(state.lab.rr,true);renderSMCTags();renderNoteTags();calcSLTP();updateChecklist();
 }
 
 /* PENDING TRADES — PRE-TRADE PLANNING */
@@ -1636,7 +1678,7 @@ function savePendingTrade(){
     session:document.getElementById('tradeSession').value,
     entry:entry.toFixed(2),sl:sl.toFixed(2),tp:tp.toFixed(2),rr:`1:${rr.toFixed(1)}`,
     fibo:document.getElementById('fiboZone').value,
-    mtf:getMTF(),tags:[...state.activeTags],
+    mtf:getMTF(),tags:[...state.activeTags],noteTags:[...state.noteTags],
     riskPct:(parseFloat(document.getElementById('riskPct').value)||1).toFixed(1),
     note:document.getElementById('tradeNote').value,
     expName:state.lab.name||'Unnamed',
@@ -1659,7 +1701,8 @@ function fillFromPending(id){
   document.getElementById('riskPct').value=p.riskPct;
   document.getElementById('tradeNote').value=p.note||'';
   state.activeTags=[...(p.tags||[])];
-  renderSMCTags();calcSLTP();calcLot();updateChecklist();
+  state.noteTags=[...(p.noteTags||[])];
+  renderSMCTags();renderNoteTags();calcSLTP();calcLot();updateChecklist();
   // Switch out of Quick Add since we now have full plan detail to work with
   if(quickAddMode)setQuickAdd(false);
   deletePendingTrade(id);
@@ -1692,7 +1735,7 @@ function renderPending(){
         <div class="tcc"><div class="tcck">TP</div><div class="tccv" style="color:var(--green)">$${p.tp}</div></div>
         <div class="tcc"><div class="tcck">R:R</div><div class="tccv" style="color:var(--gold)">${p.rr}</div></div>
       </div>
-      <div class="tctags" style="margin-bottom:6px;">${(p.tags||[]).map(tg=>`<span class="tctag">${tg}</span>`).join('')}</div>
+      <div class="tctags" style="margin-bottom:6px;">${(p.tags||[]).map(tg=>`<span class="tctag">${tg}</span>`).join('')}${(p.noteTags||[]).map(tg=>`<span class="ntagchip">${tg}</span>`).join('')}</div>
       ${p.note?`<div class="pendnote">💬 ${p.note}</div>`:''}
       <div class="pendact">
         <button class="pendbtn del" onclick="deletePendingTrade(${p.id})">✕ ลบ</button>
@@ -1851,6 +1894,7 @@ function renderLogCards(){
       ${qualityHtml}
       <div class="tcbot"><div class="tctags">${(t.tags||[]).map(tg=>`<span class="tctag">${tg}</span>`).join('')}</div><span style="font-size:9px;color:var(--text-2);">${(t.fibo||'').split('—')[0].trim()}</span></div>
       ${t.note?`<div class="tcnote">💬 ${t.note}</div>`:''}
+      ${(t.noteTags&&t.noteTags.length)?`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">${t.noteTags.map(tg=>`<span class="ntagchip">${tg}</span>`).join('')}</div>`:''}
       ${t.duration?`<div style="font-size:9px;color:var(--text-2);margin-top:5px;">⏱ ${t.duration}</div>`:''}
       ${mistakesHtml}
       ${imgHtml}
@@ -1880,7 +1924,7 @@ function renderLogTable(){
     <td style="color:var(--text-1)">$${t.riskAmt||'—'}</td>
     <td style="color:var(--text-2);font-size:10px">${(t.fibo||'').split('—')[0].trim()}</td>
     <td style="color:var(--text-2);font-size:10px">${t.mtf}</td>
-    <td>${(t.tags||[]).map(tg=>`<span style="font-size:9px;color:var(--blue);margin-right:3px">${tg}</span>`).join('')}</td>
+    <td>${(t.tags||[]).map(tg=>`<span style="font-size:9px;color:var(--blue);margin-right:3px">${tg}</span>`).join('')}${(t.noteTags||[]).map(tg=>`<span style="font-size:9px;color:#5eead4;margin-right:3px">#${tg}</span>`).join('')}</td>
     <td style="min-width:120px;">${mistakeHtml}</td>
     <td style="font-family:monospace;font-weight:700;color:${(t.checkPct||0)>=80?'var(--green)':(t.checkPct||0)>=60?'var(--gold)':'var(--red)'};">${(t.checkPct&&t.checkPct>0)?((t.checkPct>=90?'A+':t.checkPct>=80?'A':t.checkPct>=70?'B':t.checkPct>=60?'C':'SKIP')+' '+t.checkPct):'—'}</td>
     <td><span class="bdg ${t.outcome.toLowerCase()}">${t.outcome}</span>${t.needsDetail?' <span class="needs-detail-badge">⚡</span>':''}</td>
@@ -1980,7 +2024,7 @@ function saveEditTrade(){
 
 /* RENDER ALL — full re-render chain after any data mutation */
 function renderAll(){
-  renderLog();renderStats();renderDashboard();renderTagPerformance();renderExpTracker();renderExpFilterTags();renderTagPairs();renderMistakeAnalysis();renderCalendar();renderWeeklyReflections();renderSessionAnalysis();
+  renderLog();renderStats();renderDashboard();renderTagPerformance();renderExpTracker();renderExpFilterTags();renderTagPairs();renderNoteTagPairs();renderMistakeAnalysis();renderCalendar();renderWeeklyReflections();renderSessionAnalysis();
 }
 
 /* STATS */
@@ -2418,6 +2462,19 @@ function renderTagPairs(){
   grid.innerHTML=pairs.slice(0,20).map(([k,v])=>{const [t1,t2]=k.split('|||');const wr=Math.round((v.wins/v.total)*100);return`<div class="tpaic ${wr>=60?'hot':wr<40?'cold':''}"><div class="tpaitags"><span class="tpaitag">${t1}</span><span style="font-size:10px;color:var(--text-2)">+</span><span class="tpaitag">${t2}</span></div><div class="tpaists"><div class="tpaiwr ${wr>=50?'good':'bad'}">${wr}%</div><div class="tpaimeta">${v.wins}W/${v.total-v.wins}L · ${v.total}<br>${(v.pnl>=0?'+':'')+'$'+v.pnl.toFixed(2)}</div></div></div>`;}).join('');
 }
 
+let ntpOpen=true;
+function toggleNTP(){ntpOpen=!ntpOpen;document.getElementById('ntpBody').style.display=ntpOpen?'block':'none';document.getElementById('ntpToggle').textContent=ntpOpen?'▾':'▸';}
+function renderNoteTagPairs(){
+  const grid=document.getElementById('noteTagPairGrid');if(!grid)return;
+  const trades=state.trades.filter(t=>t.noteTags&&t.noteTags.length>=2);
+  if(trades.length<2){grid.innerHTML='<div style="color:var(--text-2);font-size:12px;">ต้องการ trades ≥2 ที่มี note tags ≥2</div>';return;}
+  const pm={};
+  trades.forEach(t=>{const tags=[...new Set(t.noteTags)].sort();for(let i=0;i<tags.length;i++)for(let j=i+1;j<tags.length;j++){const k=tags[i]+'|||'+tags[j];if(!pm[k])pm[k]={wins:0,total:0,pnl:0};pm[k].total++;if(t.outcome==='WIN')pm[k].wins++;pm[k].pnl+=t.pnl;}});
+  const pairs=Object.entries(pm).filter(([,v])=>v.total>=2).sort((a,b)=>b[1].total-a[1].total);
+  if(!pairs.length){grid.innerHTML='<div style="color:var(--text-2);font-size:12px;">ใช้ note tag pairs ≥2 ครั้ง</div>';return;}
+  grid.innerHTML=pairs.slice(0,20).map(([k,v])=>{const [t1,t2]=k.split('|||');const wr=Math.round((v.wins/v.total)*100);return`<div class="tpaic ${wr>=60?'hot':wr<40?'cold':''}" style="border-left-color:#14b8a6;"><div class="tpaitags"><span class="ntagchip">${t1}</span><span style="font-size:10px;color:var(--text-2)">+</span><span class="ntagchip">${t2}</span></div><div class="tpaists"><div class="tpaiwr ${wr>=50?'good':'bad'}">${wr}%</div><div class="tpaimeta">${v.wins}W/${v.total-v.wins}L · ${v.total}<br>${(v.pnl>=0?'+':'')+'$'+v.pnl.toFixed(2)}</div></div></div>`;}).join('');
+}
+
 
 /* STORAGE — IndexedDB-backed (falls back to localStorage if IndexedDB unavailable) */
 const LS_KEY='xauusd_smc_trades_v1';
@@ -2718,7 +2775,7 @@ function highImpactDatesSet(){const s=new Set();allNewsEvents().forEach(e=>{if((
 refreshNews(false);
 
 /* EXPORT/IMPORT */
-function exportCSV(){if(!state.trades.length){showToast('info','ยังไม่มี trade');return;}const h=['#','Date','Dir','Session','Experiment','Entry','SL$','TP$','RR','Lot','Lev','Risk%','Risk$','Fibo','MTF','Tags','Outcome','PnL($)','Duration','Note'];const rows=state.trades.map(t=>[t.no,t.date,t.dir,t.session,`"${t.expName||''}"`,t.entry,t.sl,t.tp,t.rr,t.lot,t.leverage,t.riskPct,t.riskAmt||'',`"${t.fibo||''}"`,t.mtf,`"${(t.tags||[]).join(', ')}"`,t.outcome,t.pnl.toFixed(2),t.duration||'',`"${(t.note||'').replace(/"/g,'""')}"`]);const csv=[h.join(','),...rows.map(r=>r.join(','))].join('\n');const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`SMC_Lab_${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url);showToast('ok',`Export CSV — ${state.trades.length} trades`);}
+function exportCSV(){if(!state.trades.length){showToast('info','ยังไม่มี trade');return;}const h=['#','Date','Dir','Session','Experiment','Entry','SL$','TP$','RR','Lot','Lev','Risk%','Risk$','Fibo','MTF','Tags','Outcome','PnL($)','Duration','Note','Note Tags'];const rows=state.trades.map(t=>[t.no,t.date,t.dir,t.session,`"${t.expName||''}"`,t.entry,t.sl,t.tp,t.rr,t.lot,t.leverage,t.riskPct,t.riskAmt||'',`"${t.fibo||''}"`,t.mtf,`"${(t.tags||[]).join(', ')}"`,t.outcome,t.pnl.toFixed(2),t.duration||'',`"${(t.note||'').replace(/"/g,'""')}"`,`"${(t.noteTags||[]).join(', ')}"`]);const csv=[h.join(','),...rows.map(r=>r.join(','))].join('\n');const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`SMC_Lab_${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url);showToast('ok',`Export CSV — ${state.trades.length} trades`);}
 function exportJSON(){if(!state.trades.length){showToast('info','ยังไม่มี trade');return;}const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),version:'2.0-lab',trades:state.trades},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`SMC_Lab_${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);showToast('ok',`Export JSON`);}
 async function copyCSV(){if(!state.trades.length){showToast('info','ยังไม่มี trade');return;}const h=['#','Date','Dir','Session','Experiment','Entry','SL$','TP$','RR','Lot','Lev','Risk%','Risk$','Tags','Outcome','PnL($)'];const rows=state.trades.map(t=>[t.no,t.date,t.dir,t.session,t.expName||'',t.entry,t.sl,t.tp,t.rr,t.lot,t.leverage,t.riskPct,t.riskAmt||'',(t.tags||[]).join(' | '),t.outcome,t.pnl.toFixed(2)]);await clip([h.join('\t'),...rows.map(r=>r.join('\t'))].join('\n'),`Copy CSV — ${state.trades.length} trades`);}
 async function copyJSON(){if(!state.trades.length){showToast('info','ยังไม่มี trade');return;}await clip(JSON.stringify({exportedAt:new Date().toISOString(),version:'2.0-lab',trades:state.trades},null,2),'Copy JSON');}
@@ -2733,8 +2790,16 @@ function editInstrument(){document.getElementById('instrumentInput').value=instr
 function saveInstrument(){const v=(document.getElementById('instrumentInput').value.trim().toUpperCase())||'XAUUSD';instrumentName=v;localStorage.setItem('smc_instrument',v);document.getElementById('instrumentName').textContent=v;hideMdl('instrumentModal');showToast('ok',`Instrument → ${v}`);}
 function editStartBalance(){document.getElementById('startBalInput').value=startingBalance||'';document.getElementById('startBalModal').classList.add('show');setTimeout(()=>{const i=document.getElementById('startBalInput');i.focus();i.select();},100);}
 function saveStartBalance(){const v=parseFloat(document.getElementById('startBalInput').value);if(!v||v<=0){showToast('err','กรุณาใส่ตัวเลขที่มากกว่า 0');return;}startingBalance=v;localStorage.setItem(SB_KEY,String(v));hideMdl('startBalModal');renderStats();showToast('ok',`Starting Balance → $${v.toLocaleString()}`);}
-function openEditNote(id){const t=state.trades.find(x=>x.id===id);if(!t)return;document.getElementById('editNoteTradeId').value=id;document.getElementById('editNoteText').value=t.note||'';const dur=t.duration||'';const hm=dur.match(/(\d+)h/);const mm=dur.match(/(\d+)m/);document.getElementById('editHours').value=hm?hm[1]:'';document.getElementById('editMinutes').value=mm?mm[1]:'';document.getElementById('editNoteModal').classList.add('show');setTimeout(()=>document.getElementById('editNoteText').focus(),100);}
-function saveEditNote(){const id=parseInt(document.getElementById('editNoteTradeId').value);const note=document.getElementById('editNoteText').value.trim();const h=parseInt(document.getElementById('editHours').value)||0;const m=parseInt(document.getElementById('editMinutes').value)||0;const dur=((h?h+'h ':'')+( m?m+'m':'')).trim();const t=state.trades.find(x=>x.id===id);if(!t)return;t.note=note;t.duration=dur;saveToStorage();hideMdl('editNoteModal');renderLog();showToast('ok','บันทึก Note');}
+let _editNoteTags=[];
+function openEditNote(id){const t=state.trades.find(x=>x.id===id);if(!t)return;document.getElementById('editNoteTradeId').value=id;document.getElementById('editNoteText').value=t.note||'';const dur=t.duration||'';const hm=dur.match(/(\d+)h/);const mm=dur.match(/(\d+)m/);document.getElementById('editHours').value=hm?hm[1]:'';document.getElementById('editMinutes').value=mm?mm[1]:'';_editNoteTags=[...(t.noteTags||[])];renderEditNoteTags();document.getElementById('editNoteModal').classList.add('show');setTimeout(()=>document.getElementById('editNoteText').focus(),100);}
+function renderEditNoteTags(){
+  const grid=document.getElementById('editNoteTagChips');if(!grid)return;
+  const hist=[...new Set([...loadNoteTagsHistory(),..._editNoteTags])];
+  grid.innerHTML=hist.length?hist.map(t=>{const on=_editNoteTags.includes(t);return`<span class="ntag ${on?'active':''}" onclick="toggleEditNoteTag('${t}')">${t}</span>`;}).join(''):'<span style="font-size:10px;color:var(--text-2);">ยังไม่มี</span>';
+}
+function toggleEditNoteTag(t){const i=_editNoteTags.indexOf(t);if(i>=0)_editNoteTags.splice(i,1);else _editNoteTags.push(t);renderEditNoteTags();}
+function addEditNoteTag(){const inp=document.getElementById('editNoteTagInput');const v=inp.value.trim();if(!v)return;const hist=loadNoteTagsHistory();if(!hist.includes(v)){hist.push(v);saveNoteTagsHistory(hist);}if(!_editNoteTags.includes(v))_editNoteTags.push(v);inp.value='';renderEditNoteTags();}
+function saveEditNote(){const id=parseInt(document.getElementById('editNoteTradeId').value);const note=document.getElementById('editNoteText').value.trim();const h=parseInt(document.getElementById('editHours').value)||0;const m=parseInt(document.getElementById('editMinutes').value)||0;const dur=((h?h+'h ':'')+( m?m+'m':'')).trim();const t=state.trades.find(x=>x.id===id);if(!t)return;t.note=note;t.duration=dur;t.noteTags=[..._editNoteTags];saveToStorage();hideMdl('editNoteModal');renderLog();renderNoteTagPairs();showToast('ok','บันทึก Note');}
 function showCopyMdl(text){document.getElementById('copyModalText').value=text;document.getElementById('copyModal').classList.add('show');setTimeout(()=>document.getElementById('copyModalText').select(),100);}
 ['clearModal','deleteExpModal','deleteTradeModal','instrumentModal','startBalModal','editNoteModal','editTradeModal','copyModal','newsModal'].forEach(id=>{document.getElementById(id).addEventListener('click',function(e){if(e.target===this)hideMdl(id);});});
 
